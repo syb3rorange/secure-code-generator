@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Code Generator</title>
+    <style>
+        /* --- CSS --- */
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        a {
+            color: #00e699;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        .container {
+            text-align: center;
+            background-color: #242424;
+            padding: 40px 80px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            transition: box-shadow 0.3s ease-in-out;
+        }
+
+        .container:hover {
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 25px;
+            font-size: 2.5em;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+
+        p {
+            color: #b0b0b0;
+        }
+
+        input[type="text"], input[type="password"] {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            margin: 8px 0;
+            background-color: #333;
+            color: #fff;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: border-color 0.3s, box-shadow 0.3s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #00e699;
+            box-shadow: 0 0 5px rgba(0, 230, 153, 0.5);
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            cursor: pointer;
+            background-color: #00e699;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 6px;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #00cc88;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Keypad Styling */
+        .keypad {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #2c2c2c;
+            border: 1px solid #3a3a3a;
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .keypad-btn {
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background-color: #383838;
+            color: #e0e0e0;
+            border: 1px solid #4a4a4a;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .keypad-btn:hover {
+            background-color: #444;
+            transform: translateY(-1px);
+        }
+
+        #keypad-input-display {
+            text-align: center;
+            font-size: 1.5em;
+            letter-spacing: 2px;
+            min-height: 40px;
+            margin-bottom: 10px;
+            background-color: #222;
+            border: 1px solid #444;
+            color: #00e699;
+        }
+
+        .code-section, .admin-panel, .user-list {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #2c2c2c;
+            border: 1px solid #3a3a3a;
+        }
+
+        .user-list {
+            text-align: left;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #383838;
+            color: #e0e0e0;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 3px solid #00e699;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-item button {
+            margin: 5px;
+            padding: 6px 12px;
+            font-size: 0.8em;
+            margin-top: 0;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .user-name {
+            font-weight: bold;
+        }
+
+        .timer-display {
+            font-size: 0.8em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .remove-btn {
+            background-color: #e74c3c;
+            box-shadow: none;
+            color: white;
+        }
+
+        .remove-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(0);
+        }
+
+        .reset-password-btn {
+            background-color: #3498db;
+            box-shadow: none;
+            color: white;
+        }
+
+        .reset-password-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(0);
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-btn {
+            padding: 10px 15px;
+            margin: 0;
+            font-size: 1.2em;
+            margin-top: 0;
+        }
+
+        #user-search-input {
+            width: 100%;
+        }
+
+        .code-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #00e699;
+            text-shadow: 0 0 10px rgba(0, 230, 153, 0.3);
+            margin: 25px 0;
+            padding: 15px;
+            border: 2px dashed #00e699;
+            border-radius: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #333;
+        }
+
+        .countdown-display {
+            font-size: 1.5em;
+            color: #00e699;
+            min-height: 25px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px rgba(0, 230, 153, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Secure Code Generator</h1>
+    <div class="access-form" id="access-form">
+        <p>Enter your username:</p>
+        <input type="text" id="username-input" placeholder="Your Username">
+        <div id="password-section" style="display:none;">
+            <p>Enter your password:</p>
+            <input type="password" id="password-input" placeholder="Password">
+            <button id="access-button">Login</button>
+        </div>
+        <div id="set-username-section" style="display:none;">
+            <p>Create a new username:</p>
+            <input type="text" id="new-username-input" placeholder="New Username">
+            <p>Then, set your password:</p>
+            <input type="password" id="new-password-input" placeholder="Create a new password">
+            <button id="set-username-button">Set Username & Password</button>
+        </div>
+        <button id="next-button">Next</button>
+    </div>
+
+    <div class="admin-login" id="admin-login">
+        <button id="show-keypad-button">Admin Login</button>
+    </div>
+
+    <div class="keypad" id="keypad" style="display: none;">
+        <input type="text" id="keypad-input-display" placeholder="Enter Code" readonly>
+        <div class="keypad-grid">
+            <button class="keypad-btn" data-num="1">1</button>
+            <button class="keypad-btn" data-num="2">2</button>
+            <button class="keypad-btn" data-num="3">3</button>
+            <button class="keypad-btn" data-num="4">4</button>
+            <button class="keypad-btn" data-num="5">5</button>
+            <button class="keypad-btn" data-num="6">6</button>
+            <button class="keypad-btn" data-num="7">7</button>
+            <button class="keypad-btn" data-num="8">8</button>
+            <button class="keypad-btn" data-num="9">9</button>
+            <button class="keypad-btn" data-num="clear">Clear</button>
+            <button class="keypad-btn" data-num="0">0</button>
+            <button class="keypad-btn" data-num="login">Login</button>
+        </div>
+    </div>
+
+    <div class="admin-panel" id="admin-panel" style="display: none;">
+        <h2>Admin Panel</h2>
+        <div class="search-container">
+            <button id="search-button" class="search-btn">🔍</button>
+            <input type="text" id="user-search-input" placeholder="Search users..." style="display: none;">
+        </div>
+        <p>Add/Remove Users by VRChat URL:</p>
+        <input type="text" id="user-url-input" placeholder="Paste VRChat Profile URL">
+        <button id="add-user-by-url-button">Add User by URL</button>
+        <p>Existing Users:</p>
+        <div class="user-list" id="user-list"></div>
+        <button id="reset-all-codes-button" style="margin-top: 20px;">Reset All Codes</button>
+        <button id="admin-logout-button" style="margin-top: 10px;">Logout</button>
+    </div>
+
+    <div class="code-section" id="code-section" style="display: none;">
+        <div class="code-display" id="code-display"></div>
+        <div class="countdown-display" id="countdown-display"></div>
+        <button id="user-logout-button" style="margin-top: 10px;">Logout</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/sha256.js"></script>
+<script>
+    // --- Elements ---
+    const accessForm = document.getElementById('access-form');
+    const usernameInput = document.getElementById('username-input');
+    const nextButton = document.getElementById('next-button');
+    const passwordSection = document.getElementById('password-section');
+    const passwordInput = document.getElementById('password-input');
+    const accessButton = document.getElementById('access-button');
+
+    const setUsernameSection = document.getElementById('set-username-section');
+    const newUsernameInput = document.getElementById('new-username-input');
+    const newPasswordInput = document.getElementById('new-password-input');
+    const setUsernameButton = document.getElementById('set-username-button');
+
+    const adminLogin = document.getElementById('admin-login');
+    const showKeypadButton = document.getElementById('show-keypad-button');
+
+    const keypad = document.getElementById('keypad');
+    const keypadInputDisplay = document.getElementById('keypad-input-display');
+
+    const adminPanel = document.getElementById('admin-panel');
+    const userUrlInput = document.getElementById('user-url-input');
+    const addUserByUrlButton = document.getElementById('add-user-by-url-button');
+    const userList = document.getElementById('user-list');
+    const resetAllCodesButton = document.getElementById('reset-all-codes-button');
+    const adminLogoutButton = document.getElementById('admin-logout-button');
+    const userLogoutButton = document.getElementById('user-logout-button');
+
+    const codeSection = document.getElementById('code-section');
+    const codeDisplay = document.getElementById('code-display');
+    const countdownDisplay = document.getElementById('countdown-display');
+
+    // NEW Search Elements
+    const searchButton = document.getElementById('search-button');
+    const userSearchInput = document.getElementById('user-search-input');
+
+
+    // --- State and Constants ---
+    const ADMIN_CODE_HASH = '6fe689fa6aa451bc0963fefa168748f20c49af0457b987c27c318958cad62448';
+    let currentAdminCode = '';
+    let users = JSON.parse(localStorage.getItem('users')) || {};
+    let codesGenerated = JSON.parse(localStorage.getItem('codesGenerated')) || {};
+    let userTimer;
+    let adminTimer;
+    let currentUserId = '';
+
+    // --- User Management Functions ---
+    function saveUsers() {
+        localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    function saveCodesGenerated() {
+        localStorage.setItem('codesGenerated', JSON.stringify(codesGenerated));
+    }
+
+    function generateRandomCode() {
+        return Math.floor(10000 + Math.random() * 90000);
+    }
+
+    // Admin-side timer functions
+    function updateAdminTimers() {
+        for (const userId in users) {
+            const timerElement = document.getElementById(`timer-${userId}`);
+            if (timerElement) {
+                const codeData = codesGenerated[userId];
+                if (codeData && codeData.expiration > Date.now()) {
+                    const timeLeft = codeData.expiration - Date.now();
+                    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                    timerElement.textContent = `Expires in ${days}d ${hours}h ${minutes}m ${seconds}s`;
+                    timerElement.style.color = '#e0e0e0';
+                } else {
+                    timerElement.textContent = 'Expired';
+                    timerElement.style.color = '#e74c3c';
+                }
+            }
+        }
+    }
+
+    function startAdminTimers() {
+        clearInterval(adminTimer);
+        adminTimer = setInterval(updateAdminTimers, 1000);
+    }
+
+    function stopAdminTimers() {
+        clearInterval(adminTimer);
+    }
+
+    function renderUsers(query = '') {
+        userList.innerHTML = '';
+        const lowercaseQuery = query.toLowerCase();
+
+        for (const userId in users) {
+            const user = users[userId];
+            const displayUsername = user.username || userId;
+
+            // Check if the user matches the search query
+            if (!displayUsername.toLowerCase().includes(lowercaseQuery) && !userId.toLowerCase().includes(lowercaseQuery)) {
+                continue; // Skip this user if they don't match
+            }
+
+            const userItem = document.createElement('div');
+            userItem.className = 'user-item';
+
+            const hasCode = codesGenerated[userId] && codesGenerated[userId].code;
+            const isExpired = hasCode && codesGenerated[userId].expiration < Date.now();
+            const hasPassword = users[userId].password;
+
+            const vrchatProfileUrl = `https://vrchat.com/home/user/${userId}`;
+
+            let buttons = '';
+            if (hasCode && !isExpired) {
+                buttons += `<button class="view-code-btn" data-username="${userId}">View Code</button>`;
+            } else {
+                buttons += `<button class="generate-code-btn" data-username="${userId}">Generate Code</button>`;
+            }
+            buttons += `<button class="reset-password-btn" data-username="${userId}">Reset Password</button>`;
+            buttons += `<button class="remove-btn" data-username="${userId}">Remove</button>`;
+
+            userItem.innerHTML = `
+                <div class="user-details">
+                    <span class="user-name"><a href="${vrchatProfileUrl}" target="_blank">${displayUsername}</a></span>
+                    <span class="timer-display" id="timer-${userId}"></span>
+                </div>
+                ${buttons}
+            `;
+            userList.appendChild(userItem);
+        }
+    }
+
+    // User-side timer functions
+    function updateUserCountdown() {
+        const codeData = codesGenerated[currentUserId];
+        if (!codeData) {
+            countdownDisplay.textContent = '';
+            return;
+        }
+
+        const timeLeft = codeData.expiration - Date.now();
+        if (timeLeft <= 0) {
+            clearInterval(userTimer);
+            codeDisplay.textContent = 'Code Expired';
+            countdownDisplay.textContent = '';
+            codeSection.style.display = 'none';
+            delete codesGenerated[currentUserId];
+            saveCodesGenerated();
+            return;
+        }
+        const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+        countdownDisplay.textContent = `Expires in ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    // --- Event Handlers ---
+    function findUserIdByUsername(username) {
+        for (const id in users) {
+            if (users[id].username && users[id].username.toLowerCase() === username.toLowerCase()) {
+                return id;
+            }
+        }
+        return null;
+    }
+
+    function handleNextClick() {
+        const enteredUsername = usernameInput.value.trim();
+        let userId = null;
+
+        if (enteredUsername.startsWith('usr_')) {
+            userId = enteredUsername;
+        } else {
+            userId = findUserIdByUsername(enteredUsername);
+        }
+
+        if (users[userId]) {
+            currentUserId = userId;
+            usernameInput.style.display = 'none';
+            nextButton.style.display = 'none';
+
+            if (!users[userId].password) {
+                setUsernameSection.style.display = 'block';
+                newUsernameInput.value = enteredUsername.startsWith('usr_') ? '' : enteredUsername;
+            } else {
+                passwordSection.style.display = 'block';
+            }
+        } else {
+            alert('User not found. Please contact an admin to be added.');
+        }
+    }
+
+    function handleAccessClick() {
+        const password = passwordInput.value;
+        const user = users[currentUserId];
+
+        if (!password) {
+            alert('Please enter a password.');
+            return;
+        }
+
+        const hashedPassword = CryptoJS.SHA256(password).toString();
+
+        if (hashedPassword === user.password) {
+            const codeData = codesGenerated[currentUserId];
+
+            if (codeData && codeData.expiration > Date.now()) {
+                codeSection.style.display = 'block';
+                codeDisplay.textContent = codeData.code;
+                clearInterval(userTimer);
+                userTimer = setInterval(updateUserCountdown, 1000);
+                updateUserCountdown();
+            } else if (codeData && codeData.expiration <= Date.now()) {
+                delete codesGenerated[currentUserId];
+                saveCodesGenerated();
+                codeDisplay.textContent = "Your code has expired. Please ask the admin to generate a new one.";
+                countdownDisplay.textContent = "";
+                codeSection.style.display = 'block';
+            } else {
+                codeDisplay.textContent = "No code found. Please ask the admin to generate one for you.";
+                countdownDisplay.textContent = "";
+                codeSection.style.display = 'block';
+            }
+
+            accessForm.style.display = 'none';
+            adminLogin.style.display = 'none';
+
+        } else {
+            alert('Incorrect password.');
+            passwordInput.value = '';
+        }
+    }
+
+    function handleSetUsernameClick() {
+        const newUsername = newUsernameInput.value.trim();
+        const newPassword = newPasswordInput.value;
+
+        if (!newUsername || !newPassword) {
+            alert('Please fill in both the username and password fields.');
+            return;
+        }
+
+        const hashedPassword = CryptoJS.SHA256(newPassword).toString();
+
+        users[currentUserId].username = newUsername;
+        users[currentUserId].password = hashedPassword;
+        saveUsers();
+
+        alert('Username and password set successfully. You can now log in with your new username.');
+
+        usernameInput.style.display = 'block';
+        nextButton.style.display = 'block';
+        usernameInput.value = '';
+        setUsernameSection.style.display = 'none';
+        newUsernameInput.value = '';
+        newPasswordInput.value = '';
+    }
+
+    function generateAndDisplayCode(userId) {
+        const newCode = generateRandomCode();
+        const expirationDate = Date.now() + (30 * 24 * 60 * 60 * 1000);
+
+        codesGenerated[userId] = {
+            code: newCode,
+            expiration: expirationDate
+        };
+        saveCodesGenerated();
+
+        alert(`New code for ${users[userId].username || userId} is: ${newCode}`);
+        renderUsers();
+        updateAdminTimers(); // Update timers immediately after generating a code
+    }
+
+    function handleShowKeypadClick() {
+        adminLogin.style.display = 'none';
+        accessForm.style.display = 'none';
+        keypad.style.display = 'block';
+        currentAdminCode = '';
+        keypadInputDisplay.value = '';
+    }
+
+    function handleKeypadClick(event) {
+        const button = event.target;
+        const action = button.dataset.num;
+
+        // Check if a valid button was clicked.
+        if (action) {
+            if (action === 'clear') {
+                currentAdminCode = '';
+            } else if (action === 'login') {
+                const hashedCode = CryptoJS.SHA256(currentAdminCode).toString();
+
+                if (hashedCode === ADMIN_CODE_HASH) {
+                    keypad.style.display = 'none';
+                    accessForm.style.display = 'none';
+                    adminPanel.style.display = 'block';
+                    renderUsers();
+                    startAdminTimers();
+                } else {
+                    alert('Incorrect Admin Code.');
+                    currentAdminCode = '';
+                }
+            } else {
+                currentAdminCode += action;
+            }
+            keypadInputDisplay.value = currentAdminCode;
+        }
+    }
+
+    function handleLogout() {
+        clearInterval(userTimer);
+        stopAdminTimers();
+        currentUserId = '';
+        // Reset all displays to default state
+        accessForm.style.display = 'block';
+        adminLogin.style.display = 'block';
+        adminPanel.style.display = 'none';
+        keypad.style.display = 'none';
+        codeSection.style.display = 'none';
+        passwordSection.style.display = 'none';
+        setUsernameSection.style.display = 'none';
+        usernameInput.style.display = 'block';
+        nextButton.style.display = 'block';
+        usernameInput.value = '';
+        passwordInput.value = '';
+        newUsernameInput.value = '';
+        newPasswordInput.value = '';
+        keypadInputDisplay.value = '';
+        userSearchInput.value = '';
+        userSearchInput.style.display = 'none';
+    }
+
+    function handleAddUserByUrlClick() {
+        const userUrl = userUrlInput.value.trim();
+        const urlPattern = /vrchat\.com\/home\/user\/(usr_[\w-]+)/;
+        const match = userUrl.match(urlPattern);
+
+        if (match && match[1]) {
+            const userId = match[1];
+            if (!users[userId]) {
+                users[userId] = { password: null, username: null };
+                saveUsers();
+                renderUsers();
+                userUrlInput.value = '';
+                alert(`User ${userId} has been added.`);
+            } else {
+                alert('User already exists.');
+            }
+        } else {
+            alert('Invalid VRChat profile URL.');
+        }
+    }
+
+    function handleUserAction(event) {
+        const target = event.target;
+        if (target.classList.contains('remove-btn')) {
+            const userIdToRemove = target.dataset.username;
+            if (confirm(`Are you sure you want to remove user "${users[userIdToRemove].username || userIdToRemove}"?`)) {
+                delete users[userIdToRemove];
+                delete codesGenerated[userIdToRemove];
+                saveUsers();
+                saveCodesGenerated();
+                renderUsers(userSearchInput.value);
+            }
+        } else if (target.classList.contains('reset-password-btn')) {
+            const userIdToReset = target.dataset.username;
+            if (confirm(`Are you sure you want to reset the password for user "${users[userIdToReset].username || userIdToReset}"? They will have to create a new one on next login.`)) {
+                users[userIdToReset].password = null;
+                saveUsers();
+                renderUsers(userSearchInput.value);
+                alert(`Password for ${users[userIdToReset].username || userIdToReset} has been reset.`);
+            }
+        } else if (target.classList.contains('generate-code-btn')) {
+            const userIdToGenerate = target.dataset.username;
+            generateAndDisplayCode(userIdToGenerate);
+        } else if (target.classList.contains('view-code-btn')) {
+            const userIdToView = target.dataset.username;
+            const code = codesGenerated[userIdToView] ? codesGenerated[userIdToView].code : 'No code found.';
+            alert(`The current code for ${users[userIdToView].username || userIdToView} is: ${code}`);
+        }
+    }
+
+    function handleResetAllCodes() {
+        if (confirm('Are you sure you want to reset all generated codes? This will allow all authorized users to get a new code.')) {
+            codesGenerated = {};
+            saveCodesGenerated();
+            renderUsers();
+            alert('All codes have been reset.');
+        }
+    }
+
+    function toggleSearch() {
+        const isVisible = userSearchInput.style.display !== 'none';
+        userSearchInput.style.display = isVisible ? 'none' : 'block';
+        if (isVisible) {
+            userSearchInput.value = '';
+            renderUsers();
+        } else {
+            userSearchInput.focus();
+        }
+    }
+
+    function handleSearchInput() {
+        renderUsers(userSearchInput.value);
+    }
+
+    // --- Event Listeners and Initialization ---
+    nextButton.addEventListener('click', handleNextClick);
+    accessButton.addEventListener('click', handleAccessClick);
+    setUsernameButton.addEventListener('click', handleSetUsernameClick);
+    showKeypadButton.addEventListener('click', handleShowKeypadClick);
+    keypad.addEventListener('click', handleKeypadClick);
+    adminLogoutButton.addEventListener('click', handleLogout);
+    userLogoutButton.addEventListener('click', handleLogout);
+    addUserByUrlButton.addEventListener('click', handleAddUserByUrlClick);
+    userList.addEventListener('click', handleUserAction);
+    resetAllCodesButton.addEventListener('click', handleResetAllCodes);
+    searchButton.addEventListener('click', toggleSearch);
+    userSearchInput.addEventListener('input', handleSearchInput);
+
+
+    // Initial rendering of users
+    renderUsers();
+</script>
+
+</body>
+</html>
